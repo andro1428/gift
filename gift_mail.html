@@ -1,0 +1,350 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .envelope-scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 2.5rem;
+    gap: 1.5rem;
+    font-family: var(--font-sans);
+  }
+  .from-label {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.04em;
+  }
+  .envelope-wrap {
+    position: relative;
+    width: 380px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .envelope-body {
+    width: 100%;
+    background: #fff8f0;
+    border: 1.5px solid #e8c5a0;
+    border-radius: 4px 4px 8px 8px;
+    padding: 1.5rem 1.5rem 1.8rem;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.2s ease;
+    position: relative;
+  }
+  .envelope-wrap:hover .envelope-body { transform: scale(1.015); }
+  .envelope-flap {
+    width: 100%;
+    height: 70px;
+    position: relative;
+    overflow: hidden;
+  }
+  .envelope-flap svg { width: 100%; height: 100%; }
+  .seal {
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 40px;
+    background: #d45e6e;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    border: 2.5px solid #fff8f0;
+    z-index: 2;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s;
+  }
+  .seal:hover { transform: translateX(-50%) scale(1.12); background: #b84a5a; }
+  .to-address {
+    font-size: 14px;
+    color: #8a6040;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .to-address .to-name {
+    font-size: 20px;
+    font-weight: 500;
+    color: #5a3020;
+    margin-bottom: 4px;
+  }
+  .stamp-area {
+    position: absolute;
+    top: 14px; right: 16px;
+    width: 52px; height: 60px;
+    border: 2px dashed #e8c5a0;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    background: #fff5ec;
+    gap: 2px;
+  }
+  .stamp-area span {
+    font-size: 9px;
+    color: #b8946a;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .open-hint {
+    font-size: 12px;
+    color: #b8946a;
+    margin-top: 8px;
+    text-align: center;
+  }
+  .letter-wrap {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+    width: 100%;
+    animation: slideUp 0.45s ease forwards;
+  }
+  .letter-wrap.visible { display: flex; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .letter-paper {
+    width: 360px;
+    background: #fffdf7;
+    border: 1px solid #e8dcc8;
+    border-radius: var(--border-radius-lg);
+    padding: 1.8rem 2rem;
+    position: relative;
+    line-height: 1.75;
+  }
+  .letter-paper::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 42px;
+    width: 0.5px; height: 100%;
+    background: #f0d8c0;
+    border-radius: 1px;
+  }
+  .letter-date {
+    font-size: 12px;
+    color: #a07850;
+    text-align: right;
+    margin-bottom: 1rem;
+  }
+  .letter-salutation {
+    font-size: 16px;
+    font-weight: 500;
+    color: #5a3020;
+    margin-bottom: 0.6rem;
+  }
+  .letter-body {
+    font-size: 14px;
+    color: #6a4830;
+    line-height: 1.85;
+    white-space: pre-line;
+  }
+  .letter-sign {
+    margin-top: 1.2rem;
+    font-size: 14px;
+    color: #7a5040;
+    text-align: right;
+    font-style: italic;
+  }
+  .flower-bouquet {
+    font-size: 52px;
+    text-align: center;
+    margin: 0.5rem 0;
+    animation: sway 3.5s ease-in-out infinite;
+    cursor: default;
+  }
+  @keyframes sway {
+    0%,100% { transform: rotate(-3deg); }
+    50%      { transform: rotate(3deg); }
+  }
+  .reaction-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+  }
+  .reaction-btn {
+    font-size: 22px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s;
+    position: relative;
+  }
+  .reaction-btn:hover { transform: scale(1.3); }
+  .reaction-count {
+    position: absolute;
+    top: -6px; right: -8px;
+    font-size: 10px;
+    background: #d45e6e;
+    color: #fff;
+    border-radius: 99px;
+    padding: 0 4px;
+    min-width: 16px;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-weight: 500;
+  }
+  .action-row {
+    display: flex;
+    justify-content: center;
+  }
+  .action-btn {
+    padding: 9px 20px;
+    font-size: 13px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: background 0.15s, transform 0.1s;
+    font-family: var(--font-sans);
+  }
+  .action-btn:hover { background: var(--color-background-secondary); }
+  .action-btn:active { transform: scale(0.97); }
+  .petal-rain {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 999; overflow: hidden;
+  }
+  .petal {
+    position: absolute;
+    top: -20px;
+    font-size: 16px;
+    animation: fall linear forwards;
+    opacity: 0.85;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+    100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+  }
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">An interactive flower gift mail addressed to Fadila. Tap the envelope to open it and reveal the letter inside.</h2>
+
+<div class="envelope-scene">
+
+  <p class="from-label">✉ you have a special delivery</p>
+
+  <div class="envelope-wrap" id="envWrap" onclick="openEnvelope()" title="Click to open">
+    <div class="envelope-flap">
+      <svg viewBox="0 0 380 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <polygon points="0,0 380,0 190,64" fill="#f5d9b8" stroke="#e8c5a0" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <div class="seal" title="Break the seal!">🌸</div>
+    </div>
+    <div class="envelope-body">
+      <div class="stamp-area">🌷<span>love</span></div>
+      <div class="to-address">
+        <div class="to-name">Fadila</div>
+        <div>🌿 Somewhere beautiful</div>
+        <div>in your heart 💌</div>
+      </div>
+    </div>
+    <p class="open-hint">tap the envelope to open 💌</p>
+  </div>
+
+  <div class="letter-wrap" id="letterWrap">
+
+    <div class="flower-bouquet">🌸🌺🌷🌻💐</div>
+
+    <div class="letter-paper">
+      <div class="letter-date" id="letterDate"></div>
+      <div class="letter-salutation">Dear Fadila,</div>
+      <div class="letter-body">
+I picked these flowers just for you —
+each petal holds a little bit of warmth
+and every bloom carries a quiet wish
+that today brings you something lovely.
+
+May your day be as radiant as you are,
+as gentle as a spring morning,
+and as beautiful as the smile
+you carry so effortlessly. 🌷
+
+With care and admiration,
+      </div>
+      <div class="letter-sign">— A heartfelt friend 🌸</div>
+    </div>
+
+    <div class="reaction-row">
+      <button class="reaction-btn" onclick="react(this)" title="Love it">🌸<span class="reaction-count">0</span></button>
+      <button class="reaction-btn" onclick="react(this)" title="Adore">💖<span class="reaction-count">0</span></button>
+      <button class="reaction-btn" onclick="react(this)" title="Beautiful">🌷<span class="reaction-count">0</span></button>
+      <button class="reaction-btn" onclick="react(this)" title="Wonderful">✨<span class="reaction-count">0</span></button>
+    </div>
+
+    <div class="action-row">
+      <button class="action-btn" onclick="showerPetals()"><i class="ti ti-sparkles" aria-hidden="true"></i> Shower petals ✨</button>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="petal-rain" id="petalRain"></div>
+
+<script>
+  document.getElementById('letterDate').textContent = new Date().toLocaleDateString('en-US', {
+    weekday:'long', year:'numeric', month:'long', day:'numeric'
+  });
+
+  function openEnvelope() {
+    document.getElementById('envWrap').style.display = 'none';
+    document.getElementById('letterWrap').classList.add('visible');
+    showerPetals();
+  }
+
+  function react(btn) {
+    const badge = btn.querySelector('.reaction-count');
+    const n = parseInt(badge.textContent) + 1;
+    badge.textContent = n;
+    btn.style.transform = 'scale(1.5)';
+    setTimeout(() => { btn.style.transform = 'scale(1)'; }, 200);
+    spawnEmoji(btn.textContent.trim().charAt(0), 6);
+  }
+
+  function spawnEmoji(emoji, count) {
+    const rain = document.getElementById('petalRain');
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        p.textContent = emoji;
+        p.style.left = Math.random() * 95 + 'vw';
+        const dur = 1.8 + Math.random() * 1.4;
+        p.style.animation = `fall ${dur}s linear forwards`;
+        p.style.fontSize = (14 + Math.random() * 12) + 'px';
+        rain.appendChild(p);
+        setTimeout(() => p.remove(), dur * 1000 + 100);
+      }, i * 120);
+    }
+  }
+
+  function showerPetals() {
+    const emojis = ['🌸','🌷','🌺','💮','🌼','💐','🌻'];
+    const rain = document.getElementById('petalRain');
+    for (let i = 0; i < 28; i++) {
+      setTimeout(() => {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        p.style.left = Math.random() * 95 + 'vw';
+        const dur = 2 + Math.random() * 2;
+        p.style.animation = `fall ${dur}s linear forwards`;
+        p.style.fontSize = (12 + Math.random() * 14) + 'px';
+        rain.appendChild(p);
+        setTimeout(() => p.remove(), dur * 1000 + 100);
+      }, i * 80);
+    }
+  }
+</script>
